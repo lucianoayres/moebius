@@ -25,13 +25,16 @@ name "Moebius B7", own settings folder seeded from stock Moebius prefs; single i
 `doc_hooks.js` (editor side: row jump, guide, reference layer, banner, read-only, timer, cursor
 reporting), `export_renderer.js` (headless `export --png` / `info --json`, chunked so tall pieces fit),
 `state.js` (`~/.local/state/moebius-b7/sessions.json`: last cursor row per saved file).
+`placement.js` (new document windows always open on the primary monitor: centred, or cascading while
+that stays on it; unit-tested).
 `moebius-b7 --version --json` lists capabilities for B7 Studio.
 
-Edits to upstream files are marked `Moebius B7` (app/moebius.js, app/controller.js).
+Edits to upstream files are marked `Moebius B7` (app/moebius.js, app/controller.js, app/window.js).
 
 ## Tests
 
 - `npm run test:b7`: unit tests (node:test).
 - `npm run test:b7:e2e`: drives the real editor with Playwright-Electron. Needs a display, Playwright
   (`PLAYWRIGHT_PATH`, default ~/dev/ansicrime/node_modules/playwright), `B7_TEST_ART` (any .ans with
-  100+ rows) and `B7_TEST_IMAGE` (any image). Works on copies in a temp folder.
+  100+ rows) and `B7_TEST_IMAGE` (any image). Works on copies in a temp folder. Close your own Moebius B7 first: the test editor shares its single-instance lock
+  and settings folder.

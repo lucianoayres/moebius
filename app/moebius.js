@@ -1,5 +1,6 @@
 // Moebius B7: must load before ./prefs so the app gets its own name and settings folder.
 const b7 = require("./b7/main");
+const {place_window} = require("./b7/placement"); // Moebius B7
 const prefs = require("./prefs");
 const electron = require("electron");
 const window = require("./window");
@@ -24,13 +25,9 @@ function cleanup(id) {
 }
 
 async function new_document_window() {
-    const win = await window.new_doc();
-    if (last_win_pos) {
-        const display = electron.screen.getPrimaryDisplay();
-        const [max_x, max_y] = [display.workArea.width + display.workArea.x - 1280, display.workArea.height + display.workArea.y - 800];
-        const [new_x, new_y] = [last_win_pos[0] + 30, last_win_pos[1] + 30];
-        if (new_x < max_x && new_y < max_y) win.setPosition(new_x, new_y);
-    }
+    // Moebius B7: new windows always open on the primary monitor, placed before they are shown (app/b7/placement.js)
+    const {x, y} = place_window({work_area: electron.screen.getPrimaryDisplay().workArea, size: window.DOC_SIZE, last: last_win_pos});
+    const win = await window.new_doc({x, y});
     const win_pos = win.getPosition();
     last_win_pos = win_pos;
     const debug = prefs.get("debug");

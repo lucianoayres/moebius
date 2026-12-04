@@ -19,8 +19,10 @@ async function new_win(file, options, touchbar, touchbar_opts) {
     });
 }
 
-async function new_doc() {
-    return await new_win("app/html/document.html", {width: 1280, height: 800, minWidth: 800, minHeight: 500, backgroundColor: "#292c33"});
+const DOC_SIZE = {width: 1280, height: 800};
+// Moebius B7: optional position (x, y) so a new document window is placed before it is shown
+async function new_doc(position = {}) {
+    return await new_win("app/html/document.html", {...DOC_SIZE, ...position, minWidth: 800, minHeight: 500, backgroundColor: "#292c33"});
 }
 
 async function new_modal(file, window_opts, touchbar, touchbar_opts) {
@@ -47,4 +49,4 @@ function close_static(name) {
 
 // electron.ipcMain.on("konami_code", (event, opts) => console.log("Konami!"));
 
-module.exports = {new_doc, new_modal, static, close_static};
+module.exports = {DOC_SIZE, new_doc, new_modal, static, close_static};
