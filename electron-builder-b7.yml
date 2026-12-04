@@ -1,0 +1,40 @@
+# Moebius B7 build (Linux AppImage). Separate from upstream's electron-builder.yml so upstream
+# changes stay easy to merge. Uses the Electron already in node_modules (no download).
+directories:
+  output: dist-b7
+  buildResources: build
+appId: org.lucianoayres.moebius-b7
+productName: Moebius B7
+executableName: moebius-b7
+copyright: Copyright © 2022 Andy Herbert; Moebius B7 changes © 2026 Luciano Ayres
+electronDist: node_modules/electron/dist
+files:
+  - "**/*"
+  - "!dist{,-b7}/**"
+  - "!test/**"
+  - "!docs/**"
+  - "!server/**"
+extraResources:
+  - from: build/ans
+    to: ans
+    filter: "*.ans"
+  - from: build/png
+    to: png
+    filter: "*.png"
+fileAssociations:
+  - {ext: ans, name: ANSI Art, role: Editor, mimeType: text/x-ansi}
+  - {ext: xb, name: XBin, role: Editor, mimeType: image/x-xbin}
+  - {ext: bin, name: Binary Text, role: Editor, mimeType: application/x-binary-text}
+  - {ext: asc, name: ASCII Art, role: Editor, mimeType: text/x-ascii-art}
+  - {ext: nfo, name: Release Information, role: Editor, mimeType: text/x-nfo}
+  - {ext: diz, name: Description in Zip File, role: Editor, mimeType: text/x-diz}
+linux:
+  artifactName: Moebius-B7-${version}.${ext}
+  target:
+    - target: AppImage
+  category: Graphics
+  icon: build/icon.png
+  desktop:
+    Name: Moebius B7
+    Comment: ANSI art editor (Moebius, modified for the Blocktronics workflow)
+    StartupWMClass: Moebius B7

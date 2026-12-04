@@ -17,7 +17,9 @@
     "rebuild": "node_modules/.bin/electron-builder node-gyp-rebuild",
     "upstream:check": "git fetch upstream && git log --oneline --no-merges HEAD..upstream/master",
     "test:b7": "node --test test/b7/*.test.js",
-    "test:b7:e2e": "node test/b7/e2e/hooks.e2e.js"
+    "test:b7:e2e": "node test/b7/e2e/hooks.e2e.js",
+    "build:b7": "electron-builder -l AppImage --config electron-builder-b7.yml",
+    "install:b7": "scripts/install-b7.sh"
   },
   "author": "Andy Herbert <andy.herbert@gmail.com>",
   "license": "Apache-2.0",
