@@ -18,9 +18,20 @@ It is driven by **B7 Studio**, a separate standalone dashboard (repo `lucianoayr
 - Apache-2.0: keep `LICENSE` and credit the original; note changes in files you modify.
 - Never commit secrets: no Moebius server member hostnames, passwords or tokens.
 
-## What B7 Studio needs from Moebius B7
+## Launch interface (implemented, `app/b7/`)
 
-A documented launch interface (planned): `--row N`, `--new --columns --rows --guide`, `--reference
-<image> --timer <min>`, `--view` (read-only), `--connect <server> --row N`, headless
-`moebius export --png`, `--version --json` (capabilities), single instance, and a record of each
-file's last cursor row. Moebius B7 installs alongside stock Moebius with its own app id and settings.
+`moebius-b7 --help` documents it. Modules: `args.js` (parsing, unit-tested), `main.js` (identity:
+name "Moebius B7", own settings folder seeded from stock Moebius prefs; single instance; launching),
+`doc_hooks.js` (editor side: row jump, guide, reference layer, banner, read-only, timer, cursor
+reporting), `export_renderer.js` (headless `export --png` / `info --json`, chunked so tall pieces fit),
+`state.js` (`~/.local/state/moebius-b7/sessions.json`: last cursor row per saved file).
+`moebius-b7 --version --json` lists capabilities for B7 Studio.
+
+Edits to upstream files are marked `Moebius B7` (app/moebius.js, app/controller.js).
+
+## Tests
+
+- `npm run test:b7`: unit tests (node:test).
+- `npm run test:b7:e2e`: drives the real editor with Playwright-Electron. Needs a display, Playwright
+  (`PLAYWRIGHT_PATH`, default ~/dev/ansicrime/node_modules/playwright), `B7_TEST_ART` (any .ans with
+  100+ rows) and `B7_TEST_IMAGE` (any image). Works on copies in a temp folder.

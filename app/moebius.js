@@ -1,3 +1,5 @@
+// Moebius B7: must load before ./prefs so the app gets its own name and settings folder.
+const b7 = require("./b7/main");
 const prefs = require("./prefs");
 const electron = require("electron");
 const window = require("./window");
@@ -13,8 +15,6 @@ const frameless = darwin ? {frame: false, titleBarStyle: "hiddenInset"} : {frame
 let prevent_splash_screen_at_startup = false;
 let splash_screen;
 const discord = require("./discord");
-const fs = require("fs");
-const argv = require("minimist")(process.argv);
 
 function cleanup(id) {
     menu.cleanup(id);
@@ -69,6 +69,7 @@ async function new_document({columns, rows, title, author, group, date, palette,
         rows = (num >= 1 && num <=3000) ? num : 25;
     }
     win.send("new_document", {columns, rows, title, author, group, date, palette, font_name, use_9px_font, ice_colors, comments, data});
+    return win; // Moebius B7
 }
 
 function set_file(id, file) {
@@ -95,10 +96,17 @@ function check_if_file_is_already_open(file) {
     return false;
 }
 
-async function open_file(file) {
-    if (check_if_file_is_already_open(file)) return;
+async function open_file(file, b7_opts) {
+    if (check_if_file_is_already_open(file)) {
+        // Moebius B7: still apply options such as --row to the window that has it.
+        const id = Object.keys(docs).find((id) => docs[id].file == file);
+        if (b7_opts && id) docs[id].win.send("b7_options", b7_opts);
+        return id ? docs[id].win : undefined;
+    }
     const win = await new_document_window();
     win.send("open_file", file);
+    if (b7_opts) win.send("b7_options", b7_opts); // Moebius B7
+    return win;
 }
 
 function open_in_new_window(win) {
@@ -155,6 +163,7 @@ async function connect_to_server(server, pass = "") {
     docs[win.id].network = true;
     win.setTitle(server);
     win.send("connect_to_server", {server, pass});
+    return win; // Moebius B7
 }
 electron.ipcMain.on("connect_to_server", (event, {server, pass}) => connect_to_server(server, pass));
 
@@ -337,13 +346,25 @@ if (darwin) {
     });
 }
 
-electron.app.on("ready", (event) => {
-    const files = argv._.filter((file, index) => index > 0 && fs.existsSync(file) && fs.statSync(file).isFile());
-    if (files.length > 0) {
-        files.forEach((file) => open_file(file));
-    } else {
-        if (!prevent_splash_screen_at_startup) show_splash_screen();
+// Moebius B7: the command line (app/b7/args.js) decides what opens; a second launch is handed to
+// this instance instead of starting another app.
+const b7_api = {open_file, new_document, connect_to_server};
+electron.app.on("second-instance", async (event, second_argv, cwd) => {
+    try {
+        const handled = await b7.run(b7.parse(second_argv, {default_app: process.defaultApp, cwd}), b7_api);
+        if (!handled) {
+            const ids = Object.keys(docs);
+            if (ids.length) docs[ids[ids.length - 1]].win.show(); else show_splash_screen();
+        }
+    } catch (err) {
+        console.error(`moebius-b7: ${err.message}`);
     }
+});
+
+electron.app.on("ready", async (event) => {
+    if (b7.headless || !b7.got_lock) return;
+    const handled = await b7.run(b7.launch, b7_api);
+    if (!handled && !prevent_splash_screen_at_startup) show_splash_screen();
     if (darwin) electron.app.dock.setMenu(menu.dock_menu);
     if (prefs.get("discord")) {
         discord.login();

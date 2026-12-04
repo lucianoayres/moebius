@@ -15,7 +15,9 @@
     "build-win": "node_modules/.bin/electron-builder -w",
     "build-linux": "node_modules/.bin/electron-builder -l",
     "rebuild": "node_modules/.bin/electron-builder node-gyp-rebuild",
-    "upstream:check": "git fetch upstream && git log --oneline --no-merges HEAD..upstream/master"
+    "upstream:check": "git fetch upstream && git log --oneline --no-merges HEAD..upstream/master",
+    "test:b7": "node --test test/b7/*.test.js",
+    "test:b7:e2e": "node test/b7/e2e/hooks.e2e.js"
   },
   "author": "Andy Herbert <andy.herbert@gmail.com>",
   "license": "Apache-2.0",
