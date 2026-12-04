@@ -34,4 +34,26 @@ function record_cursor(file, {row, col}, now = new Date()) {
     fs.renameSync(tmp, sessions_file());
 }
 
-module.exports = {state_dir, sessions_file, read_sessions, record_cursor};
+// Files open in this Moebius B7 (single instance), so B7 Studio never moves a piece being edited.
+function open_file_path() {
+    return path.join(state_dir(), "open.json");
+}
+
+function set_open(files) {
+    fs.mkdirSync(state_dir(), {recursive: true});
+    const tmp = `${open_file_path()}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify({pid: process.pid, files: [...new Set(files.map((f) => path.resolve(f)))]}));
+    fs.renameSync(tmp, open_file_path());
+}
+
+function read_open() {
+    try {
+        const {pid, files} = JSON.parse(fs.readFileSync(open_file_path(), "utf-8"));
+        process.kill(pid, 0); // throws if that Moebius B7 is gone
+        return files;
+    } catch (err) {
+        return [];
+    }
+}
+
+module.exports = {state_dir, sessions_file, read_sessions, record_cursor, set_open, read_open};

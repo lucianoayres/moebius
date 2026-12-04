@@ -59,6 +59,8 @@ const step = (name) => console.log(`  ✔ ${name}`);
     await win.waitForTimeout(500);
     const sessions = JSON.parse(fs.readFileSync(path.join(tmp, "state", "sessions.json"), "utf-8"));
     assert.equal(sessions[copy].row, 42, JSON.stringify(sessions)); step(`saving records the cursor: row ${sessions[copy].row}`);
+    const openList = () => { try { return JSON.parse(fs.readFileSync(path.join(tmp, "state", "open.json"), "utf-8")).files; } catch { return []; } };
+    assert.ok(openList().includes(copy), `open.json lists the open file: ${openList()}`); step("open files are listed for B7 Studio (open.json)");
 
     await app.close();
 
@@ -91,5 +93,6 @@ const step = (name) => console.log(`  ✔ ${name}`);
     const top = await win.evaluate(() => document.getElementById("viewport").scrollTop);
     assert.ok(top < 400, `second launch moved the running window to row 10 (scrollTop ${top})`); step("a second launch reuses the running window (row 10)");
     await app.close();
+    assert.deepEqual(openList(), [], "closing Moebius B7 empties the open list"); step("closing Moebius B7 empties the open list");
     console.log("M0.2 checkpoint: all passed");
 })().catch((err) => { console.error("FAILED:", err.message); process.exit(1); });

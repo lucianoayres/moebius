@@ -21,3 +21,16 @@ test("records the last cursor per file atomically, and reads it back", () => {
     state.record_cursor("/art/c.ans", {row: "x"});
     assert.equal(Object.keys(state.read_sessions()).length, 2, "ignores unsaved docs and bad rows");
 });
+
+test("open files: added on open, removed on close, per process; a dead process's list is ignored", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "b7-open-"));
+    process.env.MOEBIUS_B7_STATE = dir;
+    delete require.cache[require.resolve("../../app/b7/state")];
+    const state = require("../../app/b7/state");
+    state.set_open(["/art/a.ans", "/art/b.ans"]);
+    assert.deepEqual(state.read_open(), ["/art/a.ans", "/art/b.ans"]);
+    state.set_open(["/art/b.ans"]);
+    assert.deepEqual(state.read_open(), ["/art/b.ans"]);
+    fs.writeFileSync(path.join(dir, "open.json"), JSON.stringify({pid: 999999999, files: ["/art/ghost.ans"]}));
+    assert.deepEqual(state.read_open(), [], "a crashed Moebius doesn't block anything");
+});

@@ -121,6 +121,18 @@ async function run(l, api) {
     return false;
 }
 
+// Open files, per window (set_file comes from the editor when a file is opened or saved under a name).
+const open_files = new Map();
+const publish_open = () => { try { state.set_open([...open_files.values()]); } catch (err) { /* not fatal */ } };
+if (!headless) {
+    electron.ipcMain.on("set_file", (event, {id, file}) => { open_files.set(id, file); publish_open(); });
+    app.on("browser-window-created", (event, win) => {
+        const id = win.id;
+        win.on("closed", () => { if (open_files.delete(id)) publish_open(); });
+    });
+    app.on("will-quit", () => { open_files.clear(); publish_open(); });
+}
+
 // After every successful save: a dated copy in local/ when history is on and one is due.
 electron.ipcMain.on("b7_saved", (event, {file}) => {
     try {
