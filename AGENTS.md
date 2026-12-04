@@ -20,7 +20,7 @@ It is driven by **B7 Studio**, a separate standalone dashboard (repo `lucianoayr
 
 ## Launch interface (implemented, `app/b7/`)
 
-`moebius-b7 --help` documents it. Modules: `args.js` (parsing, unit-tested), `main.js` (identity:
+`moebius-b7 --help` documents it; `docs/B7-CLI.md` has examples. Modules: `args.js` (parsing, unit-tested), `main.js` (identity:
 name "Moebius B7", own settings folder seeded from stock Moebius prefs; single instance; launching),
 `doc_hooks.js` (editor side: row jump, guide, reference layer, banner, read-only, timer, cursor
 reporting), `export_renderer.js` (headless `export --png` / `info --json`, chunked so tall pieces fit),
