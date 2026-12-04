@@ -5,6 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const args = require("./args");
 const state = require("./state");
+const history = require("./history");
 
 const app = electron.app;
 const stock_user_data = app.getPath("userData");
@@ -85,8 +86,15 @@ const editor_opts = (l) => {
 
 // Carry out a parsed launch with the functions app/moebius.js already has. Returns false when there
 // was nothing to do (so Moebius shows its splash screen as before).
+// --history / --no-history: remember the choice in the piece's local/ (app/b7/history.js).
+function set_history(file, on) {
+    if (on === undefined || !file) return;
+    if (on) history.enable(file); else history.disable(file);
+}
+
 async function run(l, api) {
     if (l.command === "open") {
+        for (const f of l.files) if (fs.existsSync(f.file)) set_history(f.file, l.history);
         const files = l.files.filter((f) => fs.existsSync(f.file) && fs.statSync(f.file).isFile());
         for (const f of l.files) if (!files.includes(f)) console.error(`moebius-b7: no such file: ${f.file}`);
         for (const f of files) await api.open_file(f.file, editor_opts({...l, row: f.row}));
@@ -99,6 +107,7 @@ async function run(l, api) {
             return true;
         }
         if (l.file) fs.mkdirSync(path.dirname(l.file), {recursive: true});
+        set_history(l.file, l.history);
         const win = await api.new_document({columns: l.columns, rows: l.rows, font_name: l.font_name, use_9px_font: l.use_9px_font, ice_colors: l.ice_colors, title: l.title, author: l.author, group: l.group});
         win.send("b7_options", {...(editor_opts(l) || {}), new_file: l.file});
         return true;
@@ -111,6 +120,15 @@ async function run(l, api) {
     }
     return false;
 }
+
+// After every successful save: a dated copy in local/ when history is on and one is due.
+electron.ipcMain.on("b7_saved", (event, {file}) => {
+    try {
+        history.afterSave(file);
+    } catch (err) {
+        console.error(`moebius-b7: history: ${err.message}`);
+    }
+});
 
 electron.ipcMain.on("b7_cursor", (event, {file, row, col}) => {
     try {

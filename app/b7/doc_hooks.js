@@ -114,6 +114,7 @@ doc.save = async (...a) => {
         return;
     }
     await original_save(...a);
+    if (doc.file) send("b7_saved", {file: doc.file});
     report_cursor(true);
 };
 

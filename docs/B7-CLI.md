@@ -11,6 +11,7 @@ moebius-b7 piece.ans:120                 # open at row 120 (same as --row 120)
 moebius-b7 --new ~/ansi/1-wip/night/night.ans --columns 80 --rows 50 --guide instagram
 moebius-b7 study.ans --reference ref.jpg --timer 30     # reference layer + 30-minute countdown
 moebius-b7 copy.ans --view                # read-only: shows a banner, refuses to save
+moebius-b7 piece.ans --history            # automatic history on for this piece (--no-history: off)
 moebius-b7 --connect host:80 --pass-file ~/.pw --row 530  # join a Moebius server at a row
 moebius-b7 export piece.ans --png piece.png --width 320   # PNG without opening a window
 moebius-b7 export piece.ans --png part.png --rows 901-1900 # only those rows, full resolution
@@ -42,12 +43,23 @@ Options:
   --reference IMAGE       load IMAGE as the reference layer
   --timer MINUTES         show a countdown in a bar at the top
   --view                  read-only: shows a banner and refuses to save
+  --history / --no-history  turn automatic history on/off for these pieces (remembered in local/):
+                          a dated copy in local/ at most every 10 minutes, thinned over time
   --banner TEXT           show TEXT in a bar at the top (e.g. "Editing a template")
   --pass-file FILE        password for --connect (or MOEBIUS_PASS); never put it on the command line
   --version [--json]      version; with --json also the capabilities B7 Studio can use
   --help                  this text
-
 ```
+
+## Automatic history
+
+With history on (`--history`, remembered in the piece's `local/.history.json`), you just keep saving
+`<piece>.ans`. Each save may also leave a dated copy in `local/`, like `daydream-2026-12-04-1502.ans`:
+the first save of a session, then at most one copy every 10 minutes (saves that changed nothing make
+none). Old copies thin out: every copy from the last day, the last one per hour for a week, per day for
+90 days, then per week. Only those dated copies are ever created or removed; your own files in `local/`
+and `published/` are never touched. B7 Studio turns this on for new pieces (you can untick it) and shows
+each piece's history with Open beside and Restore.
 
 ## Where things are
 

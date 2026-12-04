@@ -25,6 +25,8 @@ Options:
   --reference IMAGE       load IMAGE as the reference layer
   --timer MINUTES         show a countdown in a bar at the top
   --view                  read-only: shows a banner and refuses to save
+  --history / --no-history  turn automatic history on/off for these pieces (remembered in local/):
+                          a dated copy in local/ at most every 10 minutes, thinned over time
   --banner TEXT           show TEXT in a bar at the top (e.g. "Editing a template")
   --pass-file FILE        password for --connect (or MOEBIUS_PASS); never put it on the command line
   --version [--json]      version; with --json also the capabilities B7 Studio can use
@@ -51,7 +53,10 @@ function number(value, name, {min = 1, max = 100000} = {}) {
 }
 
 function parse(argv, {default_app = false, cwd = process.cwd()} = {}) {
-    const args = minimist(user_args(argv, default_app), {
+    const raw = user_args(argv, default_app);
+    // Not given = follow the piece's marker (app/b7/history.js), so this can't be a plain boolean.
+    const history = raw.includes("--no-history") ? false : raw.includes("--history") ? true : undefined;
+    const args = minimist(raw.filter((a) => a !== "--history" && a !== "--no-history"), {
         string: ["new", "font", "title", "author", "group", "guide", "reference", "banner", "connect", "pass-file", "png", "rows"],
         boolean: ["9px", "ice", "view", "help", "version", "json"],
         alias: {h: "help", v: "version"},
@@ -83,6 +88,7 @@ function parse(argv, {default_app = false, cwd = process.cwd()} = {}) {
         timer: number(args.timer, "timer", {min: 1, max: 600}),
         view: args.view,
         banner: args.banner,
+        history,
     };
     if (args.connect) {
         return {command: "connect", server: args.connect, pass_file: abs(args["pass-file"]), ...common};

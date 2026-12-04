@@ -68,3 +68,10 @@ test("export --rows renders a range of rows (1-based, inclusive)", () => {
     assert.throws(() => p("export", "a.ans", "--png", "o.png", "--rows", "50-10"), /--rows/);
     assert.throws(() => p("export", "a.ans", "--png", "o.png", "--rows", "x"), /--rows/);
 });
+
+test("--history / --no-history turn automatic history on or off for the files", () => {
+    assert.equal(p("a.ans", "--history").history, true);
+    assert.equal(p("a.ans", "--no-history").history, false);
+    assert.equal(p("a.ans").history, undefined);
+    assert.equal(p("--new", "n.ans", "--history").history, true);
+});

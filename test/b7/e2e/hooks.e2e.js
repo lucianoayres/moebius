@@ -60,7 +60,32 @@ const step = (name) => console.log(`  ✔ ${name}`);
     const sessions = JSON.parse(fs.readFileSync(path.join(tmp, "state", "sessions.json"), "utf-8"));
     assert.equal(sessions[copy].row, 42, JSON.stringify(sessions)); step(`saving records the cursor: row ${sessions[copy].row}`);
 
+    await app.close();
+
+    // 3b. --history: two quick saves leave one dated copy in local/, hand-made files untouched; --no-history turns it off
+    const piece = path.join(tmp, "hist", "hist.ans"); fs.mkdirSync(path.dirname(piece) + "/local", {recursive: true}); fs.copyFileSync(art, piece);
+    fs.writeFileSync(path.join(path.dirname(piece), "local", "hist-05.ans"), "hand-made");
+    app = await _electron.launch({executablePath: electron_bin, args: [repo, piece, "--history"], env});
+    win = await doc_window(app);
+    await win.waitForTimeout(1500);
+    assert.ok(fs.existsSync(path.join(path.dirname(piece), "local", ".history.json")), "marker written");
+    await win.evaluate(() => require("../document/doc").save()); await win.waitForTimeout(400);
+    await win.evaluate(() => require("../document/doc").save()); await win.waitForTimeout(600);
+    const snaps = fs.readdirSync(path.join(path.dirname(piece), "local")).filter((n) => /^hist-\d{4}-\d\d-\d\d-\d{4}\.ans$/.test(n));
+    assert.equal(snaps.length, 1, `one dated copy: ${snaps}`);
+    assert.equal(fs.readFileSync(path.join(path.dirname(piece), "local", "hist-05.ans"), "utf8"), "hand-made");
+    step(`--history: two quick saves → one copy (${snaps[0]}); hand-made saves untouched`);
+    await app.close();
+    app = await _electron.launch({executablePath: electron_bin, args: [repo, piece, "--no-history"], env});
+    await doc_window(app); await new Promise((r) => setTimeout(r, 1200));
+    assert.equal(fs.existsSync(path.join(path.dirname(piece), "local", ".history.json")), false);
+    step("--no-history turns it off for the piece");
+    await app.close();
+
     // 4. a second launch is handed to the running instance (no second app)
+    app = await _electron.launch({executablePath: electron_bin, args: [repo, `${copy}:42`], env});
+    win = await doc_window(app);
+    await win.waitForTimeout(1500);
     const second = require("child_process").spawnSync(electron_bin, [repo, `${copy}:10`], {env, timeout: 15000});
     assert.equal(second.status, 0); await win.waitForTimeout(800);
     const top = await win.evaluate(() => document.getElementById("viewport").scrollTop);
