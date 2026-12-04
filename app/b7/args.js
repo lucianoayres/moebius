@@ -13,7 +13,7 @@ Usage:
   moebius-b7 [file[:row] ...] [options]      open files (in the running window if there is one)
   moebius-b7 --new <file> [size options]     create a new piece at <file> and open it
   moebius-b7 --connect <server> [--row N]    join a Moebius server
-  moebius-b7 export <file> --png <out.png> [--width N]   render a PNG without opening a window
+  moebius-b7 export <file> --png <out.png> [--width N] [--rows A-B]   render a PNG without opening a window
   moebius-b7 info <file> --json              size, font, iCE colours and SAUCE as JSON
 
 Options:
@@ -52,7 +52,7 @@ function number(value, name, {min = 1, max = 100000} = {}) {
 
 function parse(argv, {default_app = false, cwd = process.cwd()} = {}) {
     const args = minimist(user_args(argv, default_app), {
-        string: ["new", "font", "title", "author", "group", "guide", "reference", "banner", "connect", "pass-file", "png"],
+        string: ["new", "font", "title", "author", "group", "guide", "reference", "banner", "connect", "pass-file", "png", "rows"],
         boolean: ["9px", "ice", "view", "help", "version", "json"],
         alias: {h: "help", v: "version"},
     });
@@ -63,7 +63,13 @@ function parse(argv, {default_app = false, cwd = process.cwd()} = {}) {
     if (args.version) return {command: "version", json: args.json};
     if (sub === "export") {
         if (!positional[0] || !args.png) throw new Error("usage: moebius-b7 export <file> --png <out.png> [--width N]");
-        return {command: "export", file: abs(positional[0]), png: abs(args.png), width: number(args.width, "width", {min: 16, max: 4096})};
+        const out = {command: "export", file: abs(positional[0]), png: abs(args.png), width: number(args.width, "width", {min: 16, max: 4096})};
+        if (args.rows !== undefined) {
+            const m = /^(\d+)-(\d+)$/.exec(String(args.rows));
+            if (!m || Number(m[1]) < 1 || Number(m[2]) < Number(m[1])) throw new Error("--rows must look like 901-1900 (first-last, 1-based)");
+            out.rows = [Number(m[1]), Number(m[2])];
+        }
+        return out;
     }
     if (sub === "info") {
         if (!positional[0]) throw new Error("usage: moebius-b7 info <file> --json");

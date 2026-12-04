@@ -62,3 +62,9 @@ test("rejects bad numbers and unknown guides with a clear message", () => {
     assert.throws(() => p("a.ans", "--guide", "huge"), /--guide must be one of/);
     assert.throws(() => p("a.ans", "--timer", "0"), /--timer/);
 });
+
+test("export --rows renders a range of rows (1-based, inclusive)", () => {
+    assert.deepEqual(p("export", "a.ans", "--png", "o.png", "--rows", "901-1900"), {command: "export", file: "/work/a.ans", png: "/work/o.png", width: undefined, rows: [901, 1900]});
+    assert.throws(() => p("export", "a.ans", "--png", "o.png", "--rows", "50-10"), /--rows/);
+    assert.throws(() => p("export", "a.ans", "--png", "o.png", "--rows", "x"), /--rows/);
+});

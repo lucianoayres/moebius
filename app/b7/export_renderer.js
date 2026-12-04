@@ -17,17 +17,26 @@ function info_of(doc) {
     };
 }
 
-async function export_png(doc, file, width) {
+async function export_png(doc, file, width, rows) {
     const render = await libtextmode.render_split(doc);
-    const collection = doc.ice_colors ? render.ice_color_collection : render.blink_off_collection;
+    let collection = doc.ice_colors ? render.ice_color_collection : render.blink_off_collection;
+    let height = render.height, skip = 0;
+    if (rows) {
+        // Only rows [first, last] (1-based), at full resolution: B7 Studio's sharp server-map tiles.
+        const fh = render.font.height, first = Math.min(rows[0], doc.rows) - 1, last = Math.min(rows[1], doc.rows) - 1;
+        const chunk = render.maximum_rows;
+        collection = collection.slice(Math.floor(first / chunk), Math.floor(last / chunk) + 1);
+        skip = (first % chunk) * fh;
+        height = (last - first + 1) * fh;
+    }
     let scale = width ? width / render.width : 1;
-    scale = Math.min(scale, MAX_HEIGHT / render.height);
+    scale = Math.min(scale, MAX_HEIGHT / height);
     const out = document.createElement("canvas");
     out.width = Math.max(1, Math.round(render.width * scale));
-    out.height = Math.max(1, Math.round(render.height * scale));
+    out.height = Math.max(1, Math.round(height * scale));
     const ctx = out.getContext("2d");
     ctx.imageSmoothingEnabled = scale < 1;
-    let y = 0;
+    let y = -skip;
     for (const canvas of collection) {
         ctx.drawImage(canvas, 0, Math.round(y * scale), out.width, Math.round(canvas.height * scale));
         y += canvas.height;
@@ -41,7 +50,7 @@ async function export_png(doc, file, width) {
         if (!fs.existsSync(job.file) || !fs.statSync(job.file).isFile()) throw new Error(`no such file: ${job.file}`);
         const doc = await libtextmode.read_file(job.file);
         const result = {ok: true, file: job.file, ...info_of(doc)};
-        if (job.command === "export") result.png = {file: job.png, ...(await export_png(doc, job.png, job.width))};
+        if (job.command === "export") result.png = {file: job.png, ...(await export_png(doc, job.png, job.width, job.rows))};
         electron.ipcRenderer.send("b7_job_done", result);
     } catch (err) {
         electron.ipcRenderer.send("b7_job_done", {ok: false, file: job.file, error: err.message});
