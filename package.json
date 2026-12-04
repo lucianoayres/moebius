@@ -14,7 +14,8 @@
     "build-mac": "node_modules/.bin/electron-builder -m",
     "build-win": "node_modules/.bin/electron-builder -w",
     "build-linux": "node_modules/.bin/electron-builder -l",
-    "rebuild": "node_modules/.bin/electron-builder node-gyp-rebuild"
+    "rebuild": "node_modules/.bin/electron-builder node-gyp-rebuild",
+    "upstream:check": "git fetch upstream && git log --oneline --no-merges HEAD..upstream/master"
   },
   "author": "Andy Herbert <andy.herbert@gmail.com>",
   "license": "Apache-2.0",
