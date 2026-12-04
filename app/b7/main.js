@@ -14,9 +14,10 @@ app.setPath("userData", b7_user_data);
 
 // First run: start from the stock Moebius settings (nick, group, servers, F-keys) instead of defaults.
 try {
-    const stock_prefs = path.join(path.dirname(stock_user_data), "Moebius", "preferences.json");
+    // Stock Moebius uses "Moebius" (packaged) or "moebius" (run from source).
+    const stock_prefs = ["Moebius", "moebius"].map((n) => path.join(path.dirname(stock_user_data), n, "preferences.json")).find((f) => fs.existsSync(f));
     const b7_prefs = path.join(b7_user_data, "preferences.json");
-    if (!fs.existsSync(b7_prefs) && fs.existsSync(stock_prefs)) {
+    if (!fs.existsSync(b7_prefs) && stock_prefs) {
         fs.mkdirSync(b7_user_data, {recursive: true});
         fs.copyFileSync(stock_prefs, b7_prefs);
     }
